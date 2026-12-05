@@ -1,8 +1,8 @@
 diff --git a/dsh-desktop-next/src/desktop-runtime.ts b/dsh-desktop-next/src/desktop-runtime.ts
-index 9a18c94343..07eab43d04 100644
+index 166e0b67fc..58b7e2127b 100644
 --- a/dsh-desktop-next/src/desktop-runtime.ts
 +++ b/dsh-desktop-next/src/desktop-runtime.ts
-@@ -385,7 +385,9 @@ export class NextDesktopRuntime {
+@@ -398,7 +398,9 @@ export class NextDesktopRuntime {
      const lanUrls = this.preferences.networkExposure === 'lan' && edge?.state === 'ready' && edge.actualPort
        ? edge.addresses.map(address => {
          const url = new URL(localUrl)
@@ -13,7 +13,7 @@ index 9a18c94343..07eab43d04 100644
          return url.href
        }) : []
      return { localUrl, lanUrls }
-@@ -556,7 +558,14 @@ export class NextDesktopRuntime {
+@@ -569,7 +571,14 @@ export class NextDesktopRuntime {
      const effective = this.safeMode ? { ...SAFE_MODE_PREFERENCES } : this.preferences
      const addresses = options.addresses()
      const token = randomBytes(32).toString('base64url')
@@ -29,7 +29,7 @@ index 9a18c94343..07eab43d04 100644
        prepareCertificate: async () => ({ certificate: await options.certificate(addresses) }) })
      this.lan = lan
      let stopped = false
-@@ -591,6 +600,12 @@ export class NextDesktopRuntime {
+@@ -609,6 +618,12 @@ export class NextDesktopRuntime {
              // The optional LAN edge must not turn a ready loopback Host into recovery mode.
              if (edge.state === 'failed') this.diagnostics.append(`LAN HTTPS: ${edge.errorCode}`, 'warn')
            }

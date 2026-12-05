@@ -1,8 +1,8 @@
 diff --git a/dsh-desktop-next/src/host/index.ts b/dsh-desktop-next/src/host/index.ts
-index 5ab7ff0c0e..3de6f94f2d 100644
+index 0f1a5467d3..b527eaf93e 100644
 --- a/dsh-desktop-next/src/host/index.ts
 +++ b/dsh-desktop-next/src/host/index.ts
-@@ -30,6 +30,35 @@ import { PluginSummary, recordSkippedBundles } from './plugin-summary.ts'
+@@ -32,6 +32,35 @@ import { PluginSummary, recordSkippedBundles } from './plugin-summary.ts'
  import { installDesktopQuitInspection } from './quit-inspection.ts'
  import { readStartupEntries } from './startup-entries.ts'
  
@@ -38,7 +38,7 @@ index 5ab7ff0c0e..3de6f94f2d 100644
  export async function main(): Promise<void> {
    // The Host lists and reads user workspaces; see asar-archive-policy.ts.
    disableAsarArchiveView(import.meta.url)
-@@ -66,14 +95,35 @@ export async function main(): Promise<void> {
+@@ -68,14 +97,35 @@ export async function main(): Promise<void> {
    recordSkippedBundles(profile.skippedBundles, hostLog)
    const office = resolveOfficeConfig(runtimeDir, primaryRuntime, home)
    const runtimePatch = join(projectDir, 'desktop-next.runtime.patch.json')
@@ -76,7 +76,7 @@ index 5ab7ff0c0e..3de6f94f2d 100644
    // runProfile installs the outbound proxy policy from this environment before any plugin mounts.
    const { environment, resolution: proxy } = withSystemProxy(loadLayeredEnv('dsh-desktop-next'), systemProxy, trustedHosts as string[])
    // One line on every start, direct included: a connectivity report cannot be answered without it.
-@@ -89,7 +139,7 @@ export async function main(): Promise<void> {
+@@ -91,7 +141,7 @@ export async function main(): Promise<void> {
      resolvedProfile: { profile, installAnchor: NEXT_PACKAGE,
        readPatches: profilePatches => readNextProfilePatches(projectDir, home,
          [join(runtimeDir, 'host.cordis.patch.yml'), join(projectDir, 'desktop-next.cordis.patch.json'), runtimePatch], profilePatches) },
@@ -85,12 +85,12 @@ index 5ab7ff0c0e..3de6f94f2d 100644
      packageManager,
    })
    // Native file drags borrow only the workspace files this Host authorizes, where the followed DSH release drags
-@@ -192,7 +242,7 @@ export async function main(): Promise<void> {
+@@ -199,7 +249,7 @@ export async function main(): Promise<void> {
      throw new Error(`Desktop core services unavailable: ${missingCore.join(', ')}. Check plugin compatibility and startup errors in the recovery report.`)
    }
    hostLog({ source: 'host', event: 'process.ready' })
 -  await send({ type: 'ready', url: hostLaunchUrl(ctx, `http://127.0.0.1:${ctx.webServer.port}`),
 +  await send({ type: 'ready', url: hostLaunchUrl(ctx, `http://${webOriginHost}:${ctx.webServer.port}`),
      injections: webIndexInjections(ctx) })
-   auditHostPlugins(ctx)
+   hostReady(ctx)
    // Whatever the logging setting: which enabled plugins failed, never loaded or still wait, now and after each change.
