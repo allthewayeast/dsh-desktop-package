@@ -1,5 +1,5 @@
 diff --git a/dsh-desktop-next/tests/main-lifecycle.spec.ts b/dsh-desktop-next/tests/main-lifecycle.spec.ts
-index 29c71e5011..d7ad8bce3f 100644
+index be15ffb311..97298b8811 100644
 --- a/dsh-desktop-next/tests/main-lifecycle.spec.ts
 +++ b/dsh-desktop-next/tests/main-lifecycle.spec.ts
 @@ -114,11 +114,14 @@ vi.mock('electron', async () => {
@@ -18,7 +18,7 @@ index 29c71e5011..d7ad8bce3f 100644
      size: { width: number, height: number }
      minSize: { width: number, height: number }
      position: { x: number, y: number }
-@@ -1362,6 +1365,28 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
+@@ -1364,6 +1367,28 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
      expect(takeSettings(sender)).toBe('general')
      window.webContents.emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: ',', meta: true })
      expect(takeSettings(sender)).toBe('general')

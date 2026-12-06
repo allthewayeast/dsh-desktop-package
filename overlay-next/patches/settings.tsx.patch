@@ -1,9 +1,9 @@
 diff --git a/dsh-desktop-next/src/client/settings.tsx b/dsh-desktop-next/src/client/settings.tsx
-index 8a563eff0b..3d38071123 100644
+index 14990ae021..e940cf1842 100644
 --- a/dsh-desktop-next/src/client/settings.tsx
 +++ b/dsh-desktop-next/src/client/settings.tsx
-@@ -26,6 +26,15 @@ export function desktopTranslate(language: string): (key: string) => string {
-     if (key === 'deleteProfileWarning') return language.startsWith('zh') ? '此 Profile 将移入恢复备份目录。共享的会话和设置会保留。' : 'Move this Profile to recovery backups. Shared sessions and settings are retained.'
+@@ -34,6 +34,15 @@ export function desktopTranslate(language: string): (key: string) => string {
+     if (key === 'switchProfileConfirm') return language.startsWith('zh') ? '切换并重启' : 'Switch and restart'
      if (key === 'presentationIntro') return language.startsWith('zh') ? '设置当前平台支持的窗口外观。' : 'Choose the window appearance supported on this platform.'
      if (key === 'browserCompatibilityNotice') return language.startsWith('zh') ? '开关即时生效；关闭访问会断开已有的浏览器连接。' : 'Changes take effect immediately. Disabling access disconnects existing browser connections.'
 +    // 【本地覆盖层】局域网边是明文 HTTP：共享语言表里那几句讲的是「安装并信任证书」，
@@ -18,7 +18,7 @@ index 8a563eff0b..3d38071123 100644
      if (key === 'tabs') return language.startsWith('zh') ? '桌面设置分类' : 'Desktop settings categories'
      if (key === 'tabGeneral') return language.startsWith('zh') ? '通用' : 'General'
      if (key === 'tabProfiles') return language.startsWith('zh') ? 'Profile 与数据' : 'Profiles & data'
-@@ -70,7 +79,9 @@ function NextBrowserActions({ adapter, state, language }: { adapter: NextSetting
+@@ -82,7 +91,9 @@ function NextBrowserActions({ adapter, state, language }: { adapter: NextSetting
      setBusy(true); setFailure('')
      try { await adapter.command({ type: 'export-ca' }) } catch (error) { setFailure(error instanceof Error ? error.message : String(error)) } finally { setBusy(false) }
    }

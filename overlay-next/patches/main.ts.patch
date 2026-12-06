@@ -1,17 +1,17 @@
 diff --git a/dsh-desktop-next/src/main.ts b/dsh-desktop-next/src/main.ts
-index 69cb9fa7f9..799da70d39 100644
+index fed6840779..f1199c3fb4 100644
 --- a/dsh-desktop-next/src/main.ts
 +++ b/dsh-desktop-next/src/main.ts
-@@ -7,7 +7,7 @@ import { access, writeFile } from 'node:fs/promises'
+@@ -7,7 +7,7 @@ import { access, unlink, writeFile } from 'node:fs/promises'
  import { createRequire } from 'node:module'
  import { freemem, totalmem } from 'node:os'
  import { dirname, isAbsolute, join, resolve } from 'node:path'
 -import { app, BrowserWindow, clipboard, crashReporter, dialog, ipcMain, Menu, nativeImage, nativeTheme, net, Notification, powerMonitor, protocol, safeStorage, screen, session, shell, type IpcMainInvokeEvent, type MenuItemConstructorOptions, type OpenDialogOptions } from 'electron'
 +import { app, BrowserWindow, clipboard, crashReporter, dialog, ipcMain, Menu, nativeImage, nativeTheme, net, Notification, powerMonitor, protocol, safeStorage, screen, session, shell, type Input, type IpcMainInvokeEvent, type MenuItemConstructorOptions, type OpenDialogOptions, type WebContents } from 'electron'
- import { appRequestHeaders, forwardWebRequest, serveWebDocument } from './web-document.ts'
- import { installAppDownloads } from './app-downloads.ts'
+ import { forwardWebRequest, serveWebDocument, type LoadingTheme } from './web-document.ts'
  import { installDesktopFileDrag, installFileActions } from './upstream-family.ts'
-@@ -39,6 +39,10 @@ import { displaylessLaunch, displaylessRestartArguments } from './displayless.ts
+ import { claimDesktopSingleInstance } from './single-instance.ts'
+@@ -48,6 +48,10 @@ import { displaylessLaunch, displaylessRestartArguments } from './displayless.ts
  import { createPackageRunner } from './extensions.ts'
  import { bundledPnpmEntry } from './bundled-pnpm.ts'
  import { applyDesktopPackageManagerPolicy } from './pnpm-policy.ts'
@@ -22,7 +22,7 @@ index 69cb9fa7f9..799da70d39 100644
  import { auxiliaryWindowChromeOptions, auxiliaryWindowHasCustomFrame } from '../../dsh-plugin-desktop/src/auxiliary-window-options.ts'
  import { cleanupDisposableTree } from '../../dsh-plugin-desktop/src/disposable-tree.ts'
  import { installEditingContextMenu } from '../../dsh-plugin-desktop/src/context-menu.ts'
-@@ -89,11 +93,33 @@ const startupElevationState = startupElevation.relaunched ? {} : startupElevatio
+@@ -98,11 +102,33 @@ const startupElevationState = startupElevation.relaunched ? {} : startupElevatio
  // Inherit the package policy across the Host and every runtime child process.
  applyDesktopPackageManagerPolicy(process.env)
  
@@ -57,7 +57,7 @@ index 69cb9fa7f9..799da70d39 100644
  // The in-app choice keeps its former Next-owned anchor, whatever the variable says.
  const locationRoot = dataDirectoryLocationRoot(app.isPackaged, () => app.getPath('appData'), root)
  const locationFile = dataDirectoryLocationFile(locationRoot)
-@@ -562,6 +588,47 @@ function updateWindowMaterials(preferences: DesktopPreferences): void {
+@@ -615,6 +641,47 @@ function updateWindowMaterials(preferences: DesktopPreferences): void {
   */
  const WINDOWS_CAPTION_FILL = '#00000000'
  
@@ -105,7 +105,7 @@ index 69cb9fa7f9..799da70d39 100644
  const MAIN_WINDOW_WIDTH = 1280
  const MAIN_WINDOW_HEIGHT = 840
  const MAIN_WINDOW_MIN_WIDTH = 800
-@@ -674,6 +741,7 @@ function createWindow(preload: string, primary = false): BrowserWindow {
+@@ -735,6 +802,7 @@ function createWindow(preload: string, primary = false): BrowserWindow {
    if (primary) {
      window.webContents.on('before-input-event', (event, input) => {
        if (input.type === 'keyDown' && input.key === ',' && (input.control || input.meta) && !input.alt) { event.preventDefault(); openControls() }
@@ -113,7 +113,7 @@ index 69cb9fa7f9..799da70d39 100644
      })
      window.on('close', event => {
        persistMainWindowState(window)
-@@ -936,7 +1004,7 @@ async function announceRepair(backup: string): Promise<void> {
+@@ -997,7 +1065,7 @@ async function announceRepair(backup: string): Promise<void> {
  }
  function confirmLanAccess(): Promise<boolean> {
    return confirmed(
@@ -122,7 +122,7 @@ index 69cb9fa7f9..799da70d39 100644
      t('同一网络中的设备可以连接。请仅向可信设备分享登录链接，并在设备上核对和信任 CA 证书。', 'Devices on your local network can connect. Share login links only with trusted devices, and verify and trust the CA certificate on each device.'),
    )
  }
-@@ -1145,7 +1213,7 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
+@@ -1291,7 +1359,7 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
        const preferences = parsePreferences(input.preferences)
        if (portsChanged(runtime.preferences, preferences)) {
          if (!await confirmed(t('应用访问设置并重启 Host？', 'Apply access settings and restart the Host?'), preferences.browserAccess && preferences.networkExposure === 'lan'
